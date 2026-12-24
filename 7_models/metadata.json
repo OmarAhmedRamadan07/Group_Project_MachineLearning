@@ -1,0 +1,381 @@
+{
+  "project_title": "Product-Conditioned Fault-Signature Learning for Cross-Regime Cold-Rolling Diagnosis",
+  "model_name": "ProductConditioned_HealthyRef_Topology_SelectiveTransfer_HGB",
+  "model_version": "1.0.0",
+  "n_features": 51,
+  "n_labels": 16,
+  "feature_names": [
+    "thickness_entry",
+    "thickness_exit",
+    "width",
+    "ys_entry",
+    "ys_exit",
+    "work_roll_diam_1",
+    "work_roll_diam_2",
+    "work_roll_diam_3",
+    "work_roll_diam_4",
+    "work_roll_diam_5",
+    "work_roll_mileage_1",
+    "work_roll_mileage_2",
+    "work_roll_mileage_3",
+    "work_roll_mileage_4",
+    "work_roll_mileage_5",
+    "reduction_1",
+    "reduction_2",
+    "reduction_3",
+    "reduction_4",
+    "reduction_5",
+    "tension_0",
+    "tension_1",
+    "tension_2",
+    "tension_3",
+    "tension_4",
+    "tension_5",
+    "roll_speed_1",
+    "roll_speed_2",
+    "roll_speed_3",
+    "roll_speed_4",
+    "roll_speed_5",
+    "force_1",
+    "force_2",
+    "force_3",
+    "force_4",
+    "force_5",
+    "torque_1",
+    "torque_2",
+    "torque_3",
+    "torque_4",
+    "torque_5",
+    "gap_1",
+    "gap_2",
+    "gap_3",
+    "gap_4",
+    "gap_5",
+    "motor_power_1",
+    "motor_power_2",
+    "motor_power_3",
+    "motor_power_4",
+    "motor_power_5"
+  ],
+  "product_spec_columns": [
+    "thickness_entry",
+    "thickness_exit",
+    "width",
+    "ys_entry",
+    "ys_exit"
+  ],
+  "label_names": [
+    "Anomaly_Reduction",
+    "Anomaly_Electric_1",
+    "Anomaly_Bearing_1",
+    "Anomaly_WorkRoll_1",
+    "Anomaly_Electric_2",
+    "Anomaly_Bearing_2",
+    "Anomaly_WorkRoll_2",
+    "Anomaly_Electric_3",
+    "Anomaly_Bearing_3",
+    "Anomaly_WorkRoll_3",
+    "Anomaly_Electric_4",
+    "Anomaly_Bearing_4",
+    "Anomaly_WorkRoll_4",
+    "Anomaly_Electric_5",
+    "Anomaly_Bearing_5",
+    "Anomaly_WorkRoll_5"
+  ],
+  "thresholds": {
+    "Anomaly_Reduction": 0.35,
+    "Anomaly_Electric_1": 0.41,
+    "Anomaly_Bearing_1": 0.56,
+    "Anomaly_WorkRoll_1": 0.35,
+    "Anomaly_Electric_2": 0.35,
+    "Anomaly_Bearing_2": 0.35,
+    "Anomaly_WorkRoll_2": 0.5,
+    "Anomaly_Electric_3": 0.35,
+    "Anomaly_Bearing_3": 0.35,
+    "Anomaly_WorkRoll_3": 0.35,
+    "Anomaly_Electric_4": 0.35,
+    "Anomaly_Bearing_4": 0.35,
+    "Anomaly_WorkRoll_4": 0.35,
+    "Anomaly_Electric_5": 0.35,
+    "Anomaly_Bearing_5": 0.35,
+    "Anomaly_WorkRoll_5": 0.605
+  },
+  "selected_feature_count": 78,
+  "candidate_feature_count": 111,
+  "hyperparameters": {
+    "instability_penalty_lambda": 1.0,
+    "keep_fraction": 0.7,
+    "hgb_max_iter": 150,
+    "hgb_learning_rate": 0.055,
+    "hgb_max_leaf_nodes": 23,
+    "hgb_min_samples_leaf": 25,
+    "hgb_l2_regularization": 2.0
+  },
+  "training_time_seconds": 7.307,
+  "single_coil_latency_ms": 47.21,
+  "library_versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.2",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2",
+    "matplotlib": "3.10.5"
+  },
+  "python_version": "3.11.5",
+  "feature_ranges": {
+    "thickness_entry": {
+      "train_min": 2.5,
+      "train_median": 3.1,
+      "train_max": 3.9
+    },
+    "thickness_exit": {
+      "train_min": 0.75,
+      "train_median": 1.01,
+      "train_max": 1.65
+    },
+    "width": {
+      "train_min": 914.0,
+      "train_median": 1070.0,
+      "train_max": 1271.0
+    },
+    "ys_entry": {
+      "train_min": 281.0,
+      "train_median": 325.0,
+      "train_max": 440.0
+    },
+    "ys_exit": {
+      "train_min": 456.0,
+      "train_median": 550.0,
+      "train_max": 672.0
+    },
+    "work_roll_diam_1": {
+      "train_min": 540.0,
+      "train_median": 550.0,
+      "train_max": 559.0
+    },
+    "work_roll_diam_2": {
+      "train_min": 530.0,
+      "train_median": 540.0,
+      "train_max": 549.0
+    },
+    "work_roll_diam_3": {
+      "train_min": 550.0,
+      "train_median": 566.0,
+      "train_max": 579.0
+    },
+    "work_roll_diam_4": {
+      "train_min": 570.0,
+      "train_median": 583.0,
+      "train_max": 594.0
+    },
+    "work_roll_diam_5": {
+      "train_min": 570.0,
+      "train_median": 581.0,
+      "train_max": 594.0
+    },
+    "work_roll_mileage_1": {
+      "train_min": 0.0,
+      "train_median": 59.87,
+      "train_max": 120.0
+    },
+    "work_roll_mileage_2": {
+      "train_min": 0.0,
+      "train_median": 58.29,
+      "train_max": 120.0
+    },
+    "work_roll_mileage_3": {
+      "train_min": 0.0,
+      "train_median": 58.3,
+      "train_max": 119.98
+    },
+    "work_roll_mileage_4": {
+      "train_min": 0.0,
+      "train_median": 60.09,
+      "train_max": 119.98
+    },
+    "work_roll_mileage_5": {
+      "train_min": 0.0,
+      "train_median": 60.09,
+      "train_max": 120.0
+    },
+    "reduction_1": {
+      "train_min": 0.2141,
+      "train_median": 0.3385,
+      "train_max": 0.3992
+    },
+    "reduction_2": {
+      "train_min": 0.1873,
+      "train_median": 0.2561,
+      "train_max": 0.3184
+    },
+    "reduction_3": {
+      "train_min": 0.116,
+      "train_median": 0.1727,
+      "train_max": 0.2375
+    },
+    "reduction_4": {
+      "train_min": 0.0665,
+      "train_median": 0.1043,
+      "train_max": 0.149
+    },
+    "reduction_5": {
+      "train_min": 0.0361,
+      "train_median": 0.0582,
+      "train_max": 0.0883
+    },
+    "tension_0": {
+      "train_min": 30343.0,
+      "train_median": 52911.0,
+      "train_max": 92055.0
+    },
+    "tension_1": {
+      "train_min": 70356.0,
+      "train_median": 105337.0,
+      "train_max": 179423.0
+    },
+    "tension_2": {
+      "train_min": 81954.0,
+      "train_median": 122604.0,
+      "train_max": 207505.0
+    },
+    "tension_3": {
+      "train_min": 93016.0,
+      "train_median": 139947.0,
+      "train_max": 236265.0
+    },
+    "tension_4": {
+      "train_min": 107102.0,
+      "train_median": 157093.0,
+      "train_max": 266041.0
+    },
+    "tension_5": {
+      "train_min": 32307.0,
+      "train_median": 52976.0,
+      "train_max": 92339.0
+    },
+    "roll_speed_1": {
+      "train_min": 3.127,
+      "train_median": 6.129,
+      "train_max": 8.731
+    },
+    "roll_speed_2": {
+      "train_min": 4.442,
+      "train_median": 8.282,
+      "train_max": 10.992
+    },
+    "roll_speed_3": {
+      "train_min": 5.468,
+      "train_median": 10.015,
+      "train_max": 12.947
+    },
+    "roll_speed_4": {
+      "train_min": 6.112,
+      "train_median": 11.186,
+      "train_max": 14.46
+    },
+    "roll_speed_5": {
+      "train_min": 6.495,
+      "train_median": 11.87,
+      "train_max": 15.402
+    },
+    "force_1": {
+      "train_min": 5725617.0,
+      "train_median": 9551672.0,
+      "train_max": 13132819.0
+    },
+    "force_2": {
+      "train_min": 5003245.0,
+      "train_median": 7783871.0,
+      "train_max": 10879328.0
+    },
+    "force_3": {
+      "train_min": 4312478.0,
+      "train_median": 6937246.0,
+      "train_max": 10086612.0
+    },
+    "force_4": {
+      "train_min": 3288248.0,
+      "train_median": 5359743.0,
+      "train_max": 11357515.0
+    },
+    "force_5": {
+      "train_min": 2495868.0,
+      "train_median": 3997516.0,
+      "train_max": 6854318.0
+    },
+    "torque_1": {
+      "train_min": 40722.0,
+      "train_median": 94663.0,
+      "train_max": 207353.0
+    },
+    "torque_2": {
+      "train_min": 49414.0,
+      "train_median": 77478.0,
+      "train_max": 138053.0
+    },
+    "torque_3": {
+      "train_min": 53941.0,
+      "train_median": 75658.0,
+      "train_max": 140502.0
+    },
+    "torque_4": {
+      "train_min": 46157.0,
+      "train_median": 58810.0,
+      "train_max": 101455.0
+    },
+    "torque_5": {
+      "train_min": 46177.0,
+      "train_median": 53337.0,
+      "train_max": 71194.0
+    },
+    "gap_1": {
+      "train_min": 1.259,
+      "train_median": 1.944,
+      "train_max": 2.878
+    },
+    "gap_2": {
+      "train_min": 0.886,
+      "train_median": 1.413,
+      "train_max": 2.183
+    },
+    "gap_3": {
+      "train_min": 0.667,
+      "train_median": 1.153,
+      "train_max": 1.853
+    },
+    "gap_4": {
+      "train_min": 0.555,
+      "train_median": 1.034,
+      "train_max": 1.718
+    },
+    "gap_5": {
+      "train_min": 0.556,
+      "train_median": 0.992,
+      "train_max": 1.664
+    },
+    "motor_power_1": {
+      "train_min": 752.1386,
+      "train_median": 2270.8463,
+      "train_max": 5897.4715
+    },
+    "motor_power_2": {
+      "train_min": 1223.032,
+      "train_median": 2469.5811,
+      "train_max": 6249.5499
+    },
+    "motor_power_3": {
+      "train_min": 1409.4585,
+      "train_median": 2817.3667,
+      "train_max": 6241.3909
+    },
+    "motor_power_4": {
+      "train_min": 1291.7382,
+      "train_median": 2374.5395,
+      "train_max": 5143.129
+    },
+    "motor_power_5": {
+      "train_min": 1298.1108,
+      "train_median": 2300.147,
+      "train_max": 4527.0864
+    }
+  }
+}

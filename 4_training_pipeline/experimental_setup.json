@@ -1,0 +1,18 @@
+{
+  "os": "Windows 10 (10.0.26300)",
+  "cpu_identifier": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "logical_cpu_cores": 12,
+  "ram_gb": 31.81,
+  "accelerator": "CPU only (no GPU required)",
+  "python_version": "3.11.5",
+  "libraries": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.2",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2",
+    "matplotlib": "3.10.5"
+  },
+  "pipeline_training_time_seconds": 6.493,
+  "single_coil_inference_latency_ms": 37.71,
+  "saved_model_size_mb": 3.618
+}

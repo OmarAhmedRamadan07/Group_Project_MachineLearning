@@ -1,0 +1,7 @@
+Method,Split,Coil Accuracy (%),Exact 16-Label Acc (%),Fault PR-AUC (Macro),Any-Fault PR-AUC,Macro-F1 (16 Labels),Mechanical Macro-F1 (Non-Elec),Any-Fault F1,Stand-Loc Acc (%),Healthy Unseen FAR (%),Healthy Overall FAR (%),Reduction F1,Electric F1,Bearing F1,WorkRoll F1
+Complete Approach (Ours),1. Chronological Future (ds4 Seen Prods),99.71,99.71,0.9525,0.9926,0.8333,0.7222,0.9634,100.0,0.09,0.09,1.0,1.0,0.4667,0.9667
+Complete Approach (Ours),2. Held-Out Source Val (ds4 4 Unseen Prods),99.42,99.36,0.9672,0.9707,0.8897,0.8432,0.937,97.84,0.13,0.13,0.9901,0.9826,0.866,0.778
+Complete Approach (Ours),3. Final Unseen Products (ds4 4 Unseen Prods),99.18,99.15,0.9399,0.9601,0.8747,0.8425,0.8985,100.0,0.62,0.62,1.0,0.9456,0.7221,0.9314
+Complete Approach (Ours),4. Mid-Stream New Products (ds6 Rows 8k-16k),99.04,99.0,0.9299,0.9209,0.8838,0.8385,0.8969,98.1,0.35,0.35,0.9024,0.9743,0.8263,0.8378
+Complete Approach (Ours),5. High-Capacity +30% Speed + New Prods (ds6),99.77,99.77,0.9801,0.9751,0.9824,0.9849,0.9675,100.0,0.23,0.12,0.9459,0.9773,1.0,0.9778
+Complete Approach (Self-Contained ds5),6. Self-Contained ds5 Post-Shift (16.6k-20k),99.41,99.35,0.8438,0.9469,0.8212,0.852,0.9351,94.49,0.23,0.09,0.9851,0.7442,0.7212,0.9301

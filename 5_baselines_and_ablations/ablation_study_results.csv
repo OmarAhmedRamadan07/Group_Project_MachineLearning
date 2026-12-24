@@ -1,0 +1,11 @@
+Method,Split,Coil Accuracy (%),Exact 16-Label Acc (%),Fault PR-AUC (Macro),Any-Fault PR-AUC,Macro-F1 (16 Labels),Mechanical Macro-F1 (Non-Elec),Any-Fault F1,Stand-Loc Acc (%),Healthy Unseen FAR (%),Healthy Overall FAR (%),Reduction F1,Electric F1,Bearing F1,WorkRoll F1
+Complete Approach (Ref + Topology + Selective),ds4 Unseen Products,99.18,99.15,0.9399,0.9601,0.8747,0.8425,0.8985,100.0,0.62,0.62,1.0,0.9456,0.7221,0.9314
+Complete Approach (Ref + Topology + Selective),ds6 High-Cap +30% Shift,99.77,99.77,0.9801,0.9751,0.9824,0.9849,0.9675,100.0,0.23,0.12,0.9459,0.9773,1.0,0.9778
+(-) Selective Signature Transfer,ds4 Unseen Products,98.53,98.53,0.9303,0.9394,0.8678,0.8324,0.8319,100.0,1.3,1.3,1.0,0.9456,0.6821,0.9492
+(-) Selective Signature Transfer,ds6 High-Cap +30% Shift,99.5,99.5,0.9801,0.959,0.9835,0.9867,0.9339,100.0,0.76,0.43,0.96,0.9773,1.0,0.9778
+(-) Inter-Stand Topology,ds4 Unseen Products,96.8,96.63,0.6689,0.6921,0.6407,0.6863,0.6503,95.28,2.39,2.39,1.0,0.5403,0.6023,0.7077
+(-) Inter-Stand Topology,ds6 High-Cap +30% Shift,98.71,98.65,0.8011,0.8576,0.7285,0.926,0.8268,100.0,1.4,0.79,0.9459,0.3333,0.8969,0.9583
+(-) Reference Normalization,ds4 Unseen Products,99.28,99.28,0.9354,0.96,0.8192,0.7982,0.8968,98.11,0.0,0.0,0.9897,0.8655,0.8314,0.7267
+(-) Reference Normalization,ds6 High-Cap +30% Shift,97.57,97.36,0.9492,0.7691,0.8197,0.8144,0.7167,98.81,1.69,1.98,0.8947,0.8304,0.9552,0.6
+Raw HistGradientBoosting (No Ref/Topo/Sel),ds4 Unseen Products,97.7,97.68,0.5552,0.708,0.3519,0.2826,0.5818,84.91,0.03,0.03,0.8193,0.5044,0.1778,0.28
+Raw HistGradientBoosting (No Ref/Topo/Sel),ds6 High-Cap +30% Shift,90.03,89.7,0.336,0.342,0.2775,0.3527,0.2273,67.86,6.29,8.13,0.8696,0.1271,0.3769,0.1481
