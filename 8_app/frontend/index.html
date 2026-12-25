@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCM-5 · Cold-Rolling Fault Diagnosis</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============ 1. LIVE TELEMETRY HEADER ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><circle cx="9" cy="11" r="6"/><circle cx="9" cy="21" r="6"/><circle cx="23" cy="11" r="6"/><circle cx="23" cy="21" r="6"/><path d="M0 16h32"/></svg>
+      </div>
+      <div>
+        <h1>TCM-5 <span>Cold-Rolling Fault Diagnosis</span></h1>
+        <p class="subtitle">Product-Conditioned Fault-Signature Learning · Cross-Regime 5-Stand Tandem Mill</p>
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="tele-item">
+        <span class="tele-label">Backend</span>
+        <span id="apiStatus" class="status-pill status-wait"><i></i><b>Connecting…</b></span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">Pipeline</span>
+        <span id="pipelineVersion" class="tele-value mono">—</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">Last latency</span>
+        <span id="lastLatency" class="tele-value mono">— ms</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">Local time</span>
+        <span id="clock" class="tele-value mono">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ QUICK-ACTION BAR ============ -->
+  <nav class="actionbar">
+    <span class="bar-label">Demo coils</span>
+    <div id="sampleButtons" class="sample-buttons">
+      <span class="muted small">Loading samples from <code>GET /samples</code>…</span>
+    </div>
+    <div class="bar-spacer"></div>
+    <button id="btnInvalid" class="btn btn-warn" type="button" title="Sends physically impossible values to test backend validation">
+      ⚠ Simulate Invalid Input <span class="tag">422</span>
+    </button>
+    <button id="btnReset" class="btn btn-ghost" type="button">Reset</button>
+  </nav>
+
+  <main class="layout">
+    <!-- ============ 3. INTERACTIVE 5-STAND MILL SCHEMATIC ============ -->
+    <section class="panel schematic-panel">
+      <div class="panel-head">
+        <h2><span class="idx">01</span> Mill Line Schematic</h2>
+        <div class="legend">
+          <span><i class="lg lg-idle"></i>Idle</span>
+          <span><i class="lg lg-ok"></i>Healthy</span>
+          <span><i class="lg lg-fault"></i>Fault</span>
+        </div>
+      </div>
+      <div id="lineBanner" class="line-banner hidden">⚡ LINE-WIDE FAULT · REDUCTION SCHEDULE ANOMALY</div>
+      <div class="schematic-wrap">
+        <svg id="millSvg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid meet" aria-label="5-stand tandem cold mill"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 2. INPUTS (3 engineering cards) ============ -->
+    <section class="inputs-col">
+      <form id="coilForm" autocomplete="off" novalidate>
+        <div class="panel">
+          <div class="panel-head">
+            <h2><span class="idx">02</span> Steel Coil Specs</h2>
+            <span class="muted small">5 inputs · product order</span>
+          </div>
+          <div id="specGrid" class="spec-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2><span class="idx">03</span> 5-Stand Mill Matrix</h2>
+            <span class="muted small">40 inputs · 8 measurements × 5 stands</span>
+          </div>
+          <div class="table-wrap">
+            <table class="mill-table">
+              <thead>
+                <tr>
+                  <th class="col-param">Measurement</th>
+                  <th class="col-unit">Unit</th>
+                  <th data-stand-head="1">Stand 1</th>
+                  <th data-stand-head="2">Stand 2</th>
+                  <th data-stand-head="3">Stand 3</th>
+                  <th data-stand-head="4">Stand 4</th>
+                  <th data-stand-head="5">Stand 5</th>
+                </tr>
+              </thead>
+              <tbody id="millBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2><span class="idx">04</span> Inter-Stand Tensions</h2>
+            <span class="muted small">6 inputs · strip tension in N</span>
+          </div>
+          <div id="tensionStrip" class="tension-strip"></div>
+        </div>
+
+        <div class="run-bar">
+          <div class="muted small">
+            <span id="fieldCount" class="mono">0 / 51</span> fields filled ·
+            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run
+          </div>
+          <button id="btnRun" class="btn btn-primary" type="submit">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            ▶ Run Diagnosis <span class="tag">POST /predict</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ 4. DIAGNOSTIC BREAKDOWN ============ -->
+    <aside class="results-col">
+      <div class="panel">
+        <div id="verdict" class="verdict verdict-idle">
+          <div class="verdict-icon">◌</div>
+          <div class="verdict-text">
+            <div class="verdict-title">AWAITING COIL DATA</div>
+            <div class="verdict-sub">Load a demo coil or enter the 51 readings, then run the diagnosis.</div>
+          </div>
+          <div class="verdict-meta">
+            <div><span class="muted">Latency</span><b id="vLatency" class="mono">—</b></div>
+            <div><span class="muted">Faults</span><b id="vFaults" class="mono">—</b></div>
+            <div><span class="muted">Stands</span><b id="vStands" class="mono">—</b></div>
+          </div>
+        </div>
+
+        <!-- 5. Inline 422 feedback -->
+        <div id="errorBox" class="alert alert-error hidden" role="alert">
+          <div class="alert-head">
+            <b>HTTP 422 · Input validation failed</b>
+            <span id="errorCount" class="tag tag-red">0 errors</span>
+          </div>
+          <p class="small">The backend rejected the request before it reached the model. Click an item to jump to the field.</p>
+          <ul id="errorList" class="error-list"></ul>
+        </div>
+
+        <div id="netError" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="detectedBox" class="detected hidden">
+          <h3>Detected faults</h3>
+          <ul id="detectedList"></ul>
+        </div>
+
+        <div id="rangeBox" class="alert alert-info hidden">
+          <div class="alert-head">
+            <b>Operating outside the training envelope</b>
+            <span id="rangeCount" class="tag tag-amber">0</span>
+          </div>
+          <p class="small">These readings are outside the ranges seen in training (new product / speed regime). The model still predicts — this is exactly the cross-regime case it was built for.</p>
+          <ul id="rangeList" class="range-list"></ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="idx">05</span> Fault Probabilities</h2>
+          <span class="muted small">16 labels · ┃ = decision threshold</span>
+        </div>
+        <div id="probBars" class="prob-bars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2><span class="idx">06</span> Event Log</h2>
+          <button id="btnClearLog" class="btn btn-ghost btn-xs" type="button">Clear</button>
+        </div>
+        <ol id="eventLog" class="event-log"><li class="muted small">No diagnoses yet.</li></ol>
+        <details class="raw-json">
+          <summary>Raw JSON response</summary>
+          <pre id="rawJson" class="mono">—</pre>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>CET351 Machine Learning · Group Project</span>
+    <span class="muted">API: <code id="apiBaseLabel"></code> · <a id="docsLink" href="#" target="_blank" rel="noopener">Swagger /docs</a></span>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
