@@ -16,7 +16,7 @@ Web app for the final model in `7_models/model.joblib`.
 │   └── schemas.py          # Pydantic schemas: strict validation of the 51 inputs
 └── frontend/
     ├── index.html          # control-room dashboard layout
-    ├── style.css           # industrial dark theme
+    ├── style.css           # ISA-101 light industrial theme
     └── app.js              # fetch() calls, schematic, bars, 422 feedback
 ```
 
