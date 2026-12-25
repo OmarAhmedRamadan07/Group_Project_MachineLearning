@@ -5,15 +5,17 @@ Serves the final product-conditioned model (7_models/model.joblib) as a pure JSO
 
 Endpoints
 ---------
-GET  /           -> API info
+GET  /           -> the HTML/CSS/JS dashboard (served from 8_app/frontend)
+GET  /api        -> API info
 GET  /health     -> server + model status
 GET  /metadata   -> feature names, units, training ranges, labels, thresholds
 GET  /samples    -> the 6 real demo coils from samples.json
 POST /predict    -> 51 inputs  ->  16 fault probabilities + final decision
 GET  /docs       -> interactive Swagger UI
 
-Run (from the repository root):
+Run (from the repository root) - ONE command serves both the API and the dashboard:
     uvicorn main:app --app-dir 8_app/backend --host 127.0.0.1 --port 8000
+    -> open http://127.0.0.1:8000
 """
 import json
 import sys
@@ -28,6 +30,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from schemas import (
     CoilInput,
@@ -43,6 +46,7 @@ from schemas import (
 # ---------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = (ROOT / "7_models") if (ROOT / "7_models").exists() else (ROOT / "models")
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 if str(MODELS_DIR) not in sys.path:
     # joblib needs pipeline_components.py importable to rebuild the custom classes
     sys.path.insert(0, str(MODELS_DIR))
@@ -137,11 +141,12 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-@app.get("/", tags=["Info"])
-def root():
+@app.get("/api", tags=["Info"])
+def api_info():
     return {
         "name": app.title,
         "version": app.version,
+        "dashboard": "/",
         "endpoints": ["/health", "/metadata", "/samples", "/predict", "/docs"],
     }
 
@@ -221,6 +226,12 @@ def predict(coil: CoilInput, request: Request):
 
     detected = sorted([p for p in all_probs if p.detected], key=lambda p: p.probability, reverse=True)
 
+    # Confidence of the final decision:
+    #   faulty  -> probability of the strongest detected fault
+    #   healthy -> 1 - highest fault probability (how sure we are that NO fault is present)
+    max_prob = max(p.probability for p in all_probs)
+    confidence = detected[0].probability if detected else 1.0 - max_prob
+
     # Values outside the training range are still predicted, but flagged
     warnings = []
     values = coil.model_dump()
@@ -233,6 +244,7 @@ def predict(coil: CoilInput, request: Request):
         status="FAULT_DETECTED" if detected else "HEALTHY",
         is_faulty=bool(detected),
         n_faults=len(detected),
+        confidence=round(float(confidence), 4),
         detected_faults=detected,
         affected_stands=sorted({p.stand for p in detected if p.stand is not None}),
         line_wide_fault=any(p.stand is None for p in detected),
@@ -242,3 +254,10 @@ def predict(coil: CoilInput, request: Request):
         model_name=meta["model_name"],
         model_version=meta["model_version"],
     )
+
+
+# ---------------------------------------------------------------------------
+# Serve the HTML/CSS/JS dashboard from the same server (must stay LAST,
+# after all API routes, so /health, /predict, /docs ... are matched first)
+# ---------------------------------------------------------------------------
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

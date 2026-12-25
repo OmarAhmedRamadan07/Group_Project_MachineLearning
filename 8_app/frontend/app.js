@@ -4,8 +4,26 @@
    ===================================================================== */
 "use strict";
 
-/* ---------- API base URL (override with ?api=http://host:port) ---------- */
-const API_BASE = (new URLSearchParams(location.search).get("api") || "http://127.0.0.1:8000").replace(/\/$/, "");
+/* ---------- API base URL ----------
+   Served by FastAPI itself (http://127.0.0.1:8000) -> same origin, no CORS.
+   Opened as a plain file -> falls back to the local backend.
+   Override with ?api=http://host:port */
+const API_BASE = (
+  new URLSearchParams(location.search).get("api") ||
+  (location.origin.startsWith("http") ? location.origin : "http://127.0.0.1:8000")
+).replace(/\/$/, "");
+
+/* Friendly names for the demo coils (ids come from 7_models/samples.json) */
+const SAMPLE_NAMES = {
+  healthy_unseen_high_capacity: "Healthy Coil",
+  fault_electric_stand3: "Motor Fault (Stand 3)",
+  fault_bearing_stand2: "Bearing Fault (Stand 2)",
+  fault_workroll_stand4: "Roll Friction (Stand 4)",
+  fault_reduction_schedule: "Schedule Fault (whole line)",
+  fault_multilabel_cooccurring: "2 Faults Together (Stands 2 & 4)",
+};
+/* The 3 samples shown as big buttons; the rest go into "More examples" */
+const MAIN_SAMPLES = ["healthy_unseen_high_capacity", "fault_electric_stand3", "fault_multilabel_cooccurring"];
 
 /* ---------- Input layout: the 51 fields, in the 3 cards ---------- */
 const SPEC_FIELDS = [
@@ -293,7 +311,8 @@ function setSchematic(result) {
     const th = $(`[data-stand-head="${s}"]`);
     if (hits.length) {
       g.classList.add("fault");
-      $(`#tag_${s} text`).textContent = hits.map(h => h.fault_type.toUpperCase()).join(" + ");
+      const TAG = { Electric: "MOTOR", Bearing: "BEARING", WorkRoll: "ROLL FRICTION" };
+      $(`#tag_${s} text`).textContent = hits.map(h => TAG[h.fault_type] || h.fault_type.toUpperCase()).join(" + ");
       const w = Math.max(96, 12 + $(`#tag_${s} text`).textContent.length * 7.2);
       const rect = $(`#tag_${s} rect`);
       rect.setAttribute("width", w); rect.setAttribute("x", STAND_X[s - 1] - w / 2);
@@ -318,8 +337,8 @@ function buildProbBars(labels) {
   const box = $("#probBars");
   box.innerHTML = "";
   const groups = [
-    { title: "Line-wide", items: labels.filter(l => l.fault_type === "Reduction") },
-    ...FAMILY_ORDER.map(f => ({ title: `${FAULT_INFO[f].name} · ${f}`, items: labels.filter(l => l.fault_type === f) })),
+    { title: "Whole line · Reduction schedule", items: labels.filter(l => l.fault_type === "Reduction") },
+    ...FAMILY_ORDER.map(f => ({ title: FAULT_INFO[f].name, items: labels.filter(l => l.fault_type === f) })),
   ];
   groups.forEach(g => {
     const wrap = el("div", { class: "prob-group" }, el("h4", {}, g.title));
@@ -357,7 +376,8 @@ function resetProbabilities() {
 function setVerdict(kind, title, sub, meta = {}) {
   const v = $("#verdict");
   v.className = `verdict verdict-${kind}`;
-  $(".verdict-icon", v).textContent = { idle: "◌", ok: "✓", fault: "!", error: "×" }[kind];
+  $(".verdict-icon", v).textContent = { idle: "?", ok: "✓", fault: "!", error: "×" }[kind];
+  $("#vConfidence").textContent = meta.confidence ?? "—";
   $(".verdict-title", v).textContent = title;
   $(".verdict-sub", v).textContent = sub;
   $("#vLatency").textContent = meta.latency ?? "—";
@@ -367,8 +387,9 @@ function setVerdict(kind, title, sub, meta = {}) {
 
 function renderResult(res) {
   hideErrors();
-  const sampleNote = state.activeSample ? ` · sample: ${state.activeSample.title}` : "";
+  const sampleNote = state.activeSample ? ` · sample: ${SAMPLE_NAMES[state.activeSample.id] || state.activeSample.title}` : "";
   const meta = {
+    confidence: `${(res.confidence * 100).toFixed(2)}%`,
     latency: `${res.latency_ms} ms`,
     faults: String(res.n_faults),
     stands: res.affected_stands.length ? res.affected_stands.map(s => `S${s}`).join(" ") : (res.line_wide_fault ? "ALL" : "—"),
@@ -376,7 +397,7 @@ function renderResult(res) {
   if (res.is_faulty) {
     setVerdict("fault", "FAULT DETECTED", `${res.n_faults} active fault${res.n_faults > 1 ? "s" : ""}${sampleNote}`, meta);
   } else {
-    setVerdict("ok", "HEALTHY COIL", `All 16 fault probabilities are below their thresholds${sampleNote}`, meta);
+    setVerdict("ok", "HEALTHY COIL", `No fault found — all 16 checks are below their alarm thresholds${sampleNote}`, meta);
   }
 
   // detected faults
@@ -459,7 +480,7 @@ function renderValidationErrors(payload) {
   $("#errorCount").textContent = `${errors.length} error${errors.length === 1 ? "" : "s"}`;
   $("#errorBox").classList.remove("hidden");
 
-  setVerdict("error", "INPUT REJECTED", "HTTP 422 — the request never reached the model", { latency: "—", faults: "—", stands: "—" });
+  setVerdict("error", "INPUT REJECTED", "Some values are not valid — fix the fields marked in red (HTTP 422)");
   setSchematic("error");
   $("#rawJson").textContent = JSON.stringify(payload, null, 2);
   logEvent("err", "422", errors.map(e => e.field).join(", "), "");
@@ -499,7 +520,7 @@ async function checkHealth() {
     if (!ok || !data.model_loaded) throw new Error("model not loaded");
     pill.className = "status-pill status-ok";
     $("b", pill).textContent = "API Connected";
-    $("#pipelineVersion").textContent = `v${data.model_version} · ${data.n_features}→${data.n_labels}`;
+    $("#pipelineVersion").textContent = `v${data.model_version} · ${data.n_features} inputs → ${data.n_labels} faults`;
     if (!state.online) { state.online = true; await bootstrapData(); }
   } catch {
     pill.className = "status-pill status-down";
@@ -530,19 +551,23 @@ async function bootstrapData() {
 function renderSampleButtons() {
   const box = $("#sampleButtons");
   box.innerHTML = "";
-  const short = s => {
-    if (!s.expected_is_faulty) return "Healthy · +30% speed";
-    if (s.true_labels.length > 1) return "Multi-fault";
-    const [type, stand] = s.true_labels[0].replace("Anomaly_", "").split("_");
-    return stand ? `${type} · S${stand}` : `${type} · line`;
-  };
-  state.samples.forEach(s => {
-    const kind = !s.expected_is_faulty ? "healthy" : (s.true_labels.length > 1 ? "multi" : "faulty");
+  const kindOf = s => !s.expected_is_faulty ? "healthy" : (s.true_labels.length > 1 ? "multi" : "faulty");
+  const nameOf = s => SAMPLE_NAMES[s.id] || s.title;
+
+  // Big buttons for the 3 main demo coils
+  MAIN_SAMPLES.map(id => state.samples.find(s => s.id === id)).filter(Boolean).forEach(s => {
     box.append(el("button", {
-      class: `btn sample-btn ${kind}`, type: "button", title: `${s.title}\n${s.description}\nTrue labels: ${s.true_labels.join(", ") || "none"}`,
-      dataset: { id: s.id },
+      class: `btn sample-btn ${kindOf(s)}`, type: "button",
+      title: `${s.title}\n${s.description}`, dataset: { id: s.id },
       onclick: () => loadSample(s.id, true),
-    }, el("span", { class: "dot" }), short(s)));
+    }, el("span", { class: "dot" }), nameOf(s)));
+  });
+
+  // Everything else in the "More examples" dropdown
+  const sel = $("#moreSamples");
+  sel.innerHTML = '<option value="">More examples ▾</option>';
+  state.samples.filter(s => !MAIN_SAMPLES.includes(s.id)).forEach(s => {
+    sel.append(el("option", { value: s.id }, nameOf(s)));
   });
 }
 
@@ -551,6 +576,7 @@ function loadSample(id, autoRun) {
   if (!s) return;
   state.activeSample = s;
   $$(".sample-btn").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+  $("#moreSamples").value = MAIN_SAMPLES.includes(id) ? "" : id;
   hideErrors();
   fillForm(s.features);
   if (autoRun) runDiagnosis();
@@ -570,9 +596,9 @@ async function runDiagnosis() {
     const box = $("#netError");
     box.innerHTML = "";
     box.append(el("b", {}, "Cannot reach the backend"), el("p", { class: "small" },
-      `${err.message}. Start it with: uvicorn main:app --app-dir 8_app/backend --port 8000`));
+      `${err.message}. Start it from the project folder with: uvicorn main:app --app-dir 8_app/backend --port 8000`));
     box.classList.remove("hidden");
-    setVerdict("error", "BACKEND UNREACHABLE", `Tried ${API_BASE}/predict`);
+    setVerdict("error", "SERVER NOT REACHABLE", `Could not reach ${API_BASE}/predict`);
     logEvent("err", "NET", err.message, "");
   } finally {
     btn.classList.remove("loading");
@@ -586,6 +612,7 @@ function simulateInvalid() {
   if (base) fillForm(base.features);
   state.activeSample = null;
   $$(".sample-btn").forEach(b => b.classList.remove("active"));
+  $("#moreSamples").value = "";
   const entry = Number(inputFor("thickness_entry").value) || 3;
   inputFor("force_3").value = "-100";                         // negative force
   inputFor("thickness_exit").value = String(entry + 0.6);     // exit thicker than entry
@@ -593,7 +620,7 @@ function simulateInvalid() {
   inputFor("torque_4").value = "abc";                         // not a number
   inputFor("gap_5").value = "";                               // missing field
   updateFieldCount();
-  toast("Sending 5 invalid values → expect HTTP 422");
+  toast("Sending 5 wrong values — the server should reject them (HTTP 422)");
   runDiagnosis();
 }
 
@@ -601,12 +628,13 @@ function resetAll() {
   allInputs().forEach(i => { i.value = ""; i.classList.remove("is-out"); });
   state.activeSample = null;
   $$(".sample-btn").forEach(b => b.classList.remove("active"));
+  $("#moreSamples").value = "";
   hideErrors();
   $("#detectedBox").classList.add("hidden");
   $("#rangeBox").classList.add("hidden");
   resetProbabilities();
   setSchematic(null);
-  setVerdict("idle", "AWAITING COIL DATA", "Load a demo coil or enter the 51 readings, then run the diagnosis.");
+  setVerdict("idle", "NO RESULT YET", "Pick a sample above, then click Diagnose Coil.");
   $("#rawJson").textContent = "—";
   updateFieldCount();
   updateSchematicReadouts();
@@ -615,7 +643,6 @@ function resetAll() {
 /* =====================================================================
    5. INIT
    ===================================================================== */
-function tickClock() { $("#clock").textContent = new Date().toLocaleTimeString("en-GB"); }
 
 document.addEventListener("DOMContentLoaded", () => {
   buildInputs();
@@ -628,10 +655,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("#coilForm").addEventListener("submit", e => { e.preventDefault(); runDiagnosis(); });
   $("#btnInvalid").addEventListener("click", simulateInvalid);
+  $("#moreSamples").addEventListener("change", e => { if (e.target.value) loadSample(e.target.value, true); });
   $("#btnReset").addEventListener("click", resetAll);
   $("#btnClearLog").addEventListener("click", () => { $("#eventLog").innerHTML = '<li class="muted small">No diagnoses yet.</li>'; });
   document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runDiagnosis(); });
 
-  tickClock(); setInterval(tickClock, 1000);
   checkHealth(); setInterval(checkHealth, 5000);
 });

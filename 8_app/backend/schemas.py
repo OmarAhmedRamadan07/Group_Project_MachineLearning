@@ -16,6 +16,62 @@ NonNegative = Annotated[float, Field(ge=0)]              # value >= 0
 Ratio = Annotated[float, Field(gt=0, lt=1)]              # 0 < value < 1
 
 
+# Real healthy coil (samples.json -> healthy_unseen_high_capacity), used as the Swagger example
+HEALTHY_EXAMPLE = {
+    "thickness_entry": 4.0,
+    "thickness_exit": 1.68,
+    "width": 1147.0,
+    "ys_entry": 370.0,
+    "ys_exit": 565.0,
+    "work_roll_diam_1": 557.0,
+    "work_roll_diam_2": 536.0,
+    "work_roll_diam_3": 552.0,
+    "work_roll_diam_4": 588.0,
+    "work_roll_diam_5": 575.0,
+    "work_roll_mileage_1": 68.84,
+    "work_roll_mileage_2": 115.23,
+    "work_roll_mileage_3": 15.87,
+    "work_roll_mileage_4": 75.85,
+    "work_roll_mileage_5": 29.66,
+    "reduction_1": 0.2942,
+    "reduction_2": 0.2135,
+    "reduction_3": 0.1404,
+    "reduction_4": 0.0778,
+    "reduction_5": 0.0456,
+    "tension_0": 108990.0,
+    "tension_1": 211009.0,
+    "tension_2": 250556.0,
+    "tension_3": 285051.0,
+    "tension_4": 322277.0,
+    "tension_5": 105057.0,
+    "roll_speed_1": 9.184,
+    "roll_speed_2": 11.676,
+    "roll_speed_3": 13.584,
+    "roll_speed_4": 14.73,
+    "roll_speed_5": 15.433,
+    "force_1": 10353016.0,
+    "force_2": 8273234.0,
+    "force_3": 6741375.0,
+    "force_4": 4960913.0,
+    "force_5": 3768550.0,
+    "torque_1": 125235.0,
+    "torque_2": 84198.0,
+    "torque_3": 86555.0,
+    "torque_4": 64634.0,
+    "torque_5": 56845.0,
+    "gap_1": 2.586,
+    "gap_2": 1.995,
+    "gap_3": 1.725,
+    "gap_4": 1.669,
+    "gap_5": 1.581,
+    "motor_power_1": 4445.188494,
+    "motor_power_2": 3887.237285,
+    "motor_power_3": 4482.252086,
+    "motor_power_4": 3412.361041,
+    "motor_power_5": 3209.743454,
+}
+
+
 class CoilInput(BaseModel):
     """The 51 raw inputs of one coil, with the exact names used in training."""
 
@@ -23,7 +79,11 @@ class CoilInput(BaseModel):
         extra="forbid",        # any unknown field -> 422
         strict=True,           # "12" (text) or true/false -> 422, numbers only
         allow_inf_nan=False,   # NaN / Infinity -> 422
-        json_schema_extra={"description": "One steel coil: 5 product specs + 46 mill measurements."},
+        json_schema_extra={
+            "description": "One steel coil: 5 product specs + 46 mill measurements.",
+            # Real healthy coil from 7_models/samples.json -> "Try it out" in /docs returns 200 OK
+            "example": HEALTHY_EXAMPLE,
+        },
     )
 
     # 1) Product specs (5)
@@ -132,6 +192,7 @@ class PredictionResponse(BaseModel):
     status: str                     # "HEALTHY" | "FAULT_DETECTED"
     is_faulty: bool
     n_faults: int
+    confidence: float               # confidence of the final decision (0..1)
     detected_faults: List[FaultProbability]
     affected_stands: List[int]
     line_wide_fault: bool

@@ -15,7 +15,7 @@
       </div>
       <div>
         <h1>TCM-5 <span>Cold-Rolling Fault Diagnosis</span></h1>
-        <p class="subtitle">Product-Conditioned Fault-Signature Learning · Cross-Regime 5-Stand Tandem Mill</p>
+        <p class="subtitle">Product-Conditioned Fault-Signature Learning · 5-Stand Tandem Cold Mill</p>
       </div>
     </div>
 
@@ -25,45 +25,52 @@
         <span id="apiStatus" class="status-pill status-wait"><i></i><b>Connecting…</b></span>
       </div>
       <div class="tele-item">
-        <span class="tele-label">Pipeline</span>
+        <span class="tele-label">Model</span>
         <span id="pipelineVersion" class="tele-value mono">—</span>
       </div>
       <div class="tele-item">
-        <span class="tele-label">Last latency</span>
+        <span class="tele-label">Last response</span>
         <span id="lastLatency" class="tele-value mono">— ms</span>
-      </div>
-      <div class="tele-item">
-        <span class="tele-label">Local time</span>
-        <span id="clock" class="tele-value mono">--:--:--</span>
       </div>
     </div>
   </header>
 
-  <!-- ============ QUICK-ACTION BAR ============ -->
+  <!-- ============ QUICK ACTIONS ============ -->
   <nav class="actionbar">
-    <span class="bar-label">Demo coils</span>
-    <div id="sampleButtons" class="sample-buttons">
-      <span class="muted small">Loading samples from <code>GET /samples</code>…</span>
+    <div class="steps">
+      <span class="step"><b>1</b> Pick a sample or enter the coil values</span>
+      <span class="step-arrow">→</span>
+      <span class="step"><b>2</b> Click <em>Diagnose Coil</em></span>
+      <span class="step-arrow">→</span>
+      <span class="step"><b>3</b> Read the result &amp; the 5 stands</span>
     </div>
-    <div class="bar-spacer"></div>
-    <button id="btnInvalid" class="btn btn-warn" type="button" title="Sends physically impossible values to test backend validation">
-      ⚠ Simulate Invalid Input <span class="tag">422</span>
-    </button>
-    <button id="btnReset" class="btn btn-ghost" type="button">Reset</button>
+    <div class="action-row">
+      <div id="sampleButtons" class="sample-buttons">
+        <span class="muted small">Loading samples…</span>
+      </div>
+      <select id="moreSamples" class="select" aria-label="More examples">
+        <option value="">More examples ▾</option>
+      </select>
+      <div class="bar-spacer"></div>
+      <button id="btnInvalid" class="btn btn-outline-warn" type="button" title="Sends physically impossible values to show that the backend rejects them (HTTP 422)">
+        Test Invalid Input
+      </button>
+      <button id="btnReset" class="btn btn-ghost" type="button">Clear All</button>
+    </div>
   </nav>
 
   <main class="layout">
     <!-- ============ 3. INTERACTIVE 5-STAND MILL SCHEMATIC ============ -->
     <section class="panel schematic-panel">
       <div class="panel-head">
-        <h2><span class="idx">01</span> Mill Line Schematic</h2>
+        <h2>Mill Line</h2>
         <div class="legend">
-          <span><i class="lg lg-idle"></i>Idle</span>
+          <span><i class="lg lg-idle"></i>Not checked</span>
           <span><i class="lg lg-ok"></i>Healthy</span>
           <span><i class="lg lg-fault"></i>Fault</span>
         </div>
       </div>
-      <div id="lineBanner" class="line-banner hidden">⚡ LINE-WIDE FAULT · REDUCTION SCHEDULE ANOMALY</div>
+      <div id="lineBanner" class="line-banner hidden">LINE-WIDE FAULT · Reduction schedule anomaly (all stands)</div>
       <div class="schematic-wrap">
         <svg id="millSvg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid meet" aria-label="5-stand tandem cold mill"></svg>
       </div>
@@ -74,16 +81,16 @@
       <form id="coilForm" autocomplete="off" novalidate>
         <div class="panel">
           <div class="panel-head">
-            <h2><span class="idx">02</span> Steel Coil Specs</h2>
-            <span class="muted small">5 inputs · product order</span>
+            <h2>Steel Coil Specs</h2>
+            <span class="muted small">5 values</span>
           </div>
           <div id="specGrid" class="spec-grid"></div>
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <h2><span class="idx">03</span> 5-Stand Mill Matrix</h2>
-            <span class="muted small">40 inputs · 8 measurements × 5 stands</span>
+            <h2>Stand Measurements</h2>
+            <span class="muted small">8 measurements × 5 stands = 40 values</span>
           </div>
           <div class="table-wrap">
             <table class="mill-table">
@@ -105,48 +112,48 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h2><span class="idx">04</span> Inter-Stand Tensions</h2>
-            <span class="muted small">6 inputs · strip tension in N</span>
+            <h2>Strip Tensions</h2>
+            <span class="muted small">6 values · Newton</span>
           </div>
           <div id="tensionStrip" class="tension-strip"></div>
         </div>
 
         <div class="run-bar">
           <div class="muted small">
-            <span id="fieldCount" class="mono">0 / 51</span> fields filled ·
-            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run
+            <span id="fieldCount" class="mono">0 / 51</span> values filled
           </div>
           <button id="btnRun" class="btn btn-primary" type="submit">
             <span class="btn-spinner" aria-hidden="true"></span>
-            ▶ Run Diagnosis <span class="tag">POST /predict</span>
+            ▶ Diagnose Coil
           </button>
         </div>
       </form>
     </section>
 
-    <!-- ============ 4. DIAGNOSTIC BREAKDOWN ============ -->
+    <!-- ============ 4. DIAGNOSTIC RESULT ============ -->
     <aside class="results-col">
       <div class="panel">
         <div id="verdict" class="verdict verdict-idle">
-          <div class="verdict-icon">◌</div>
+          <div class="verdict-icon">?</div>
           <div class="verdict-text">
-            <div class="verdict-title">AWAITING COIL DATA</div>
-            <div class="verdict-sub">Load a demo coil or enter the 51 readings, then run the diagnosis.</div>
+            <div class="verdict-title">NO RESULT YET</div>
+            <div class="verdict-sub">Pick a sample above, then click Diagnose Coil.</div>
           </div>
           <div class="verdict-meta">
-            <div><span class="muted">Latency</span><b id="vLatency" class="mono">—</b></div>
-            <div><span class="muted">Faults</span><b id="vFaults" class="mono">—</b></div>
-            <div><span class="muted">Stands</span><b id="vStands" class="mono">—</b></div>
+            <div class="meta-main"><span>Confidence</span><b id="vConfidence" class="mono">—</b></div>
+            <div><span>Faults</span><b id="vFaults" class="mono">—</b></div>
+            <div><span>Stands</span><b id="vStands" class="mono">—</b></div>
+            <div><span>Time</span><b id="vLatency" class="mono">—</b></div>
           </div>
         </div>
 
         <!-- 5. Inline 422 feedback -->
         <div id="errorBox" class="alert alert-error hidden" role="alert">
           <div class="alert-head">
-            <b>HTTP 422 · Input validation failed</b>
+            <b>Input rejected (HTTP 422)</b>
             <span id="errorCount" class="tag tag-red">0 errors</span>
           </div>
-          <p class="small">The backend rejected the request before it reached the model. Click an item to jump to the field.</p>
+          <p class="small">The server checked the values and stopped before running the model. Click an item to jump to the field.</p>
           <ul id="errorList" class="error-list"></ul>
         </div>
 
@@ -157,41 +164,43 @@
           <ul id="detectedList"></ul>
         </div>
 
-        <div id="rangeBox" class="alert alert-info hidden">
+        <div id="rangeBox" class="alert alert-warn hidden">
           <div class="alert-head">
-            <b>Operating outside the training envelope</b>
+            <b>New operating conditions</b>
             <span id="rangeCount" class="tag tag-amber">0</span>
           </div>
-          <p class="small">These readings are outside the ranges seen in training (new product / speed regime). The model still predicts — this is exactly the cross-regime case it was built for.</p>
+          <p class="small">Some values are outside the ranges seen in training (new product or higher speed). The model still diagnoses the coil — this is the cross-regime case it was built for.</p>
           <ul id="rangeList" class="range-list"></ul>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <h2><span class="idx">05</span> Fault Probabilities</h2>
-          <span class="muted small">16 labels · ┃ = decision threshold</span>
+          <h2>Fault Probabilities</h2>
+          <span class="muted small"><i class="th-key"></i> = alarm threshold</span>
         </div>
         <div id="probBars" class="prob-bars"></div>
       </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <h2><span class="idx">06</span> Event Log</h2>
-          <button id="btnClearLog" class="btn btn-ghost btn-xs" type="button">Clear</button>
-        </div>
-        <ol id="eventLog" class="event-log"><li class="muted small">No diagnoses yet.</li></ol>
-        <details class="raw-json">
-          <summary>Raw JSON response</summary>
+      <!-- Developer details: collapsed by default -->
+      <details class="panel dev-panel">
+        <summary>Show developer details <span class="muted small">(event log · raw JSON)</span></summary>
+        <div class="dev-body">
+          <div class="panel-head">
+            <h2>Event Log</h2>
+            <button id="btnClearLog" class="btn btn-ghost btn-xs" type="button">Clear</button>
+          </div>
+          <ol id="eventLog" class="event-log"><li class="muted small">No diagnoses yet.</li></ol>
+          <h2 class="dev-sub">Raw JSON response</h2>
           <pre id="rawJson" class="mono">—</pre>
-        </details>
-      </div>
+        </div>
+      </details>
     </aside>
   </main>
 
   <footer class="footer">
     <span>CET351 Machine Learning · Group Project</span>
-    <span class="muted">API: <code id="apiBaseLabel"></code> · <a id="docsLink" href="#" target="_blank" rel="noopener">Swagger /docs</a></span>
+    <span>API: <code id="apiBaseLabel"></code> · <a id="docsLink" href="#" target="_blank" rel="noopener">API docs (/docs)</a></span>
   </footer>
 
   <div id="toast" class="toast hidden"></div>
