@@ -1,0 +1,12 @@
+# Core ML & Model Serialization (exact versions used to train & save 7_models/model.joblib)
+numpy==2.2.6
+pandas==2.3.2
+scikit-learn==1.7.2
+joblib==1.5.2
+scipy>=1.14.0
+matplotlib>=3.10.0
+
+# FastAPI Backend
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
