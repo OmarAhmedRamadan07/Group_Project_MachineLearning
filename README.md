@@ -8,8 +8,8 @@
 | Name | Student ID | Role |
 | :--- | :---: | :--- |
 | **Omar Ahmed Ramadan** | `240102684` | **Team Leader** — Data Audit, Leak-Free Splits, Proposed 3-Stage ML Pipeline & Saved Model |
-| **Moaaz Abd Aljawwad** | `240100323` | Related Work (6 Papers), Evaluation Harness, 7 Baselines, CORAL DA & Ablation Study |
-| **Ahmed Mohamed Fathy** | `240102791` | FastAPI JSON Backend (`8_app/backend/`), Pure HTML/CSS/JS HMI Frontend (`8_app/frontend/`), Validation & Live Demo |
+| **Ahmed Mohamed Fathy** | `240102791` | Related Work (6 Papers), Evaluation Harness, Comparison Models, CORAL DA & Ablation Study |
+| **Moaaz Abd Aljawwad** | `240100323` | FastAPI JSON Backend (`8_app/backend/`), Pure HTML/CSS/JS HMI Frontend (`8_app/frontend/`), Validation & Live Demo |
 
 ---
 
@@ -50,7 +50,7 @@ Group_Project_MachineLearning/
 ├── README.md                                  # Project guide & exact run commands
 ├── requirements.txt                           # Unified Python dependencies (ML + Web App)
 ├── report.pdf                                 # Final technical report (<= 8 pages)
-├── slides.pdf                                 # Presentation deck (<= 10 slides)
+├── slides.pptx                                # Presentation deck (10 slides)
 ├── 1_data/                                    # TCM datasets 1..6 (CSV)
 ├── 2_data_audit/
 │   └── tcm_data_audit.ipynb                   # Data integrity, cleaning, drift & physics audit
